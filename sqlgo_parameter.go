@@ -1,57 +1,38 @@
 package sqlgo
 
-import (
-	"fmt"
+type SQLGoParameter interface {
+	Index(parameterValue any) int
+	ParameterValues() parameterValues
+}
+
+type (
+	parameterValue  any
+	parameterValues []parameterValue
 )
 
-type SQLGoParameter interface {
-	SetSQLParameter(value interface{}) SQLGoParameter
-	GetSQLParameterCount(value interface{}) int
-	GetSQLParameterSign(value interface{}) string
-	GetSQLParameter() []interface{}
+func MakeParameterValue(parameterValue any) parameterValue {
+	return parameterValue
 }
 
 type sqlGoParameter struct {
-	parameterList []interface{}
-	parameterMap  map[string]int
+	parameterValues parameterValues
 }
 
-func NewSQLGoParameter() SQLGoParameter {
-	return new(sqlGoParameter)
+func NewSQLGoParameter(opts ...Option) SQLGoParameter {
+	return &sqlGoParameter{}
 }
 
-func (s *sqlGoParameter) GetSQLGoParameter() SQLGoParameter {
-	return s
+func NewSQLGoParameterWithParameterValue(base SQLGoParameter, parameterValue any) SQLGoParameter {
+	return NewSQLGoParameter()
 }
 
-func (s *sqlGoParameter) SetSQLParameter(value interface{}) SQLGoParameter {
-	if value == nil {
-		return s
+func (s sqlGoParameter) Index(parameterValue any) int {
+	for index, value := range s.parameterValues {
+		if parameterValue == value {
+			return index + 1
+		}
 	}
-
-	hashVal := hash(value, fmt.Sprintf("%T", value))
-	if s.parameterMap == nil {
-		s.parameterMap = make(map[string]int)
-	} else if _, ok := s.parameterMap[hashVal]; ok {
-		return s
-	}
-	s.parameterList = append(s.parameterList, value)
-	s.parameterMap[hashVal] = len(s.parameterList)
-	return s
+	return 0
 }
 
-func (s *sqlGoParameter) GetSQLParameterCount(value interface{}) int {
-	hashVal := hash(value, fmt.Sprintf("%T", value))
-	if count, ok := s.parameterMap[hashVal]; ok {
-		return count
-	}
-	return -1
-}
-
-func (s *sqlGoParameter) GetSQLParameterSign(value interface{}) string {
-	return fmt.Sprintf("$%d", s.GetSQLParameterCount(value))
-}
-
-func (s *sqlGoParameter) GetSQLParameter() []interface{} {
-	return s.parameterList
-}
+func (s sqlGoParameter) ParameterValues() parameterValues { return s.parameterValues }

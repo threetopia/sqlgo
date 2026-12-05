@@ -1,5 +1,3 @@
-module gitlab.com/threetopia/sqlgo/v2
+module gitlab.com/threetopia/sqlgo/v3
 
-go 1.18
-
-require github.com/lib/pq v1.10.7
+go 1.27.4
